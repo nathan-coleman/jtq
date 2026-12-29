@@ -1,0 +1,19 @@
+# Build results
+[Bb]in/
+[Oo]bj/
+packages-out/
+*.binlog
+
+# Test results
+[Tt]est[Rr]esults/
+*.trx
+
+# Editors
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+
+# macOS
+.DS_Store

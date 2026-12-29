@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>jtq</AssemblyName>
+    <RootNamespace>Jtq</RootNamespace>
+    <!-- This project is published as a dotnet tool on nuget.org.
+      Install using: dotnet tool install -g jtq.
+      Published by .github/workflows/publish.yml when a tag is pushed. -->
+    <Version>0.1.0</Version>
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>jtq</ToolCommandName>
+    <PackageId>jtq</PackageId>
+    <Authors>Nathan Coleman</Authors>
+    <Description>A jq-style command line tool that queries and transforms JSON with JSONata.</Description>
+    <PackageTags>json;jsonata;jq;cli</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageProjectUrl>https://github.com/nathan-coleman/jtq</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/nathan-coleman/jtq</RepositoryUrl>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Jtq.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Jsonata.Net.Native" Version="3.1.0" />
+  </ItemGroup>
+
+</Project>

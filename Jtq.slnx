@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="Jtq.Tests/Jtq.Tests.csproj" />
+  <Project Path="Jtq/Jtq.csproj" />
+</Solution>
