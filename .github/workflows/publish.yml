@@ -1,7 +1,7 @@
 name: Publish the tool
 
-# Pushing a vX.Y.Z or vX.Y.Z-suffix tag on a commit in main tests the tag and publishes that version of jtq to
-# nuget.org. Any other tag that starts the workflow fails before the tests, because a published version is permanent.
+# Pushing a vX.Y.Z tag tests the tag and publishes that version of jtq to nuget.org. The commit must be on main, except
+# for a pre-release such as vX.Y.Z-pre1. An invalid tag fails before the tests, because a published version is permanent.
 
 on:
   push:
@@ -33,9 +33,10 @@ jobs:
           fi
 
       - name: Check that the release is on main
+        if: ${{ !contains(github.ref_name, '-') }}
         run: |
           if ! git merge-base --is-ancestor HEAD origin/main; then
-            echo "::error::$GITHUB_REF_NAME is not on main. Tag a commit on main."
+            echo "::error::$GITHUB_REF_NAME is not on main. Tag a commit on main, or add a suffix such as -pre1."
             exit 1
           fi
 
