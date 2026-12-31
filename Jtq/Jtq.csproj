@@ -25,6 +25,17 @@
     <RollForward>Major</RollForward>
   </PropertyGroup>
 
+  <!-- Compiles jtq to native code in advance, which makes it start faster. Each platform gets its own package, and the
+    "any" package covers the platforms that are not listed. -->
+  <PropertyGroup>
+    <RuntimeIdentifiers>win-x64;win-arm64;linux-x64;linux-arm64;osx-x64;osx-arm64;any</RuntimeIdentifiers>
+    <ToolPackageRuntimeIdentifiers>$(RuntimeIdentifiers)</ToolPackageRuntimeIdentifiers>
+    <PublishReadyToRun>true</PublishReadyToRun>
+    <SelfContained>false</SelfContained>
+    <!-- Starts jtq through dotnet, so no platform depends on a launcher that was built and left unsigned on Windows. -->
+    <UseAppHost>false</UseAppHost>
+  </PropertyGroup>
+
   <ItemGroup>
     <InternalsVisibleTo Include="Jtq.Tests" />
   </ItemGroup>

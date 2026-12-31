@@ -108,7 +108,7 @@ dotnet test Jtq.slnx
 echo '{"a":1}' | dotnet run --project Jtq -- a
 ```
 
-To try a packed build as a tool:
+To try a packed build as a tool, pack it on Windows, which can compile for every platform:
 
 ```bash
 dotnet pack Jtq -c Release -o packages-out
@@ -122,7 +122,8 @@ dotnet tool update -g jtq --source packages-out --allow-downgrade
 
 Push a `vX.Y.Z` tag, or `vX.Y.Z-pre1` for a pre-release, on a commit that is on `main`.
 [publish.yml](https://github.com/nathan-coleman/jtq/blob/main/.github/workflows/publish.yml) tests it, packs `jtq` at
-that version, and pushes it to nuget.org.
+that version, and pushes it to nuget.org. Each release is a main `jtq` package and one package per platform, such as
+`jtq.linux-x64`.
 
 The workflow signs in with [trusted publishing](https://learn.microsoft.com/en-us/nuget/nuget-org/trusted-publishing).
 It needs a policy on nuget.org for this repository and `publish.yml`, and a `NUGET_USER` repository secret that holds
