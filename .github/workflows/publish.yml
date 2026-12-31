@@ -1,7 +1,7 @@
 name: Publish the tool
 
-# Pushing a vX.Y.Z tag tests the tag and publishes that version of jtq to nuget.org. The commit must be on main, except
-# for a pre-release such as vX.Y.Z-pre1. An invalid tag fails before the tests, because a published version is permanent.
+# Pushing a vX.Y.Z or vX.Y.Z-pre1 tag tests the tag and publishes that version of jtq to nuget.org. The commit must be on
+# main. An invalid tag fails before the tests, because a published version is permanent.
 
 on:
   push:
@@ -9,14 +9,18 @@ on:
 
 permissions:
   contents: read
-  id-token: write # Lets NuGet/login exchange this job's identity for a short-lived API key.
 
 env:
   DOTNET_VERSION: '10.0.x'
 
 jobs:
-  publish:
-    runs-on: ubuntu-latest
+  build:
+    name: Test and pack
+    # Only Windows can compile jtq in advance for every platform.
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v4
         with:
@@ -32,11 +36,10 @@ jobs:
             exit 1
           fi
 
-      - name: Check that the release is on main
-        if: ${{ !contains(github.ref_name, '-') }}
+      - name: Check that the tag is on main
         run: |
           if ! git merge-base --is-ancestor HEAD origin/main; then
-            echo "::error::$GITHUB_REF_NAME is not on main. Tag a commit on main, or add a suffix such as -pre1."
+            echo "::error::$GITHUB_REF_NAME is not on main. Merge the commit into main, then tag it there."
             exit 1
           fi
 
@@ -50,13 +53,72 @@ jobs:
       - name: Pack
         run: dotnet pack Jtq --configuration Release -p:Version="${GITHUB_REF_NAME#v}" --output packages-out
 
+      - uses: actions/upload-artifact@v4
+        with:
+          name: packages
+          path: packages-out/*.nupkg
+          if-no-files-found: error
+
+  try-packages:
+    name: Try the packages (${{ matrix.os }})
+    needs: build
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: packages
+          path: packages-out
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Install and run jtq
+        run: |
+          dotnet tool install jtq --version "${GITHUB_REF_NAME#v}" --source packages-out --tool-path tool
+          result="$(echo '{"a":1}' | tool/jtq a)" # On its own line, so that a failing exit code also fails the step.
+          [[ "$result" == 1 ]]
+
+  # Runs no code from the repository or its dependencies, because this job can sign in to nuget.org.
+  publish:
+    name: Publish
+    needs: try-packages
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write # Lets NuGet/login exchange this job's identity for a short-lived API key.
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: packages
+          path: packages-out
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
       - name: Sign in to nuget.org
         id: login
         uses: NuGet/login@v1
         with:
           user: ${{ secrets.NUGET_USER }}
 
+      # The main package points to the platform packages, so it goes last. Skipping duplicates lets a failed run be retried.
       - name: Push
         env:
           NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
-        run: dotnet nuget push "packages-out/*.nupkg" --source https://api.nuget.org/v3/index.json --api-key "$NUGET_API_KEY"
+        run: |
+          push() {
+            dotnet nuget push "$1" --source https://api.nuget.org/v3/index.json --api-key "$NUGET_API_KEY" --skip-duplicate
+          }
+
+          main_package="packages-out/jtq.${GITHUB_REF_NAME#v}.nupkg"
+          for package in packages-out/*.nupkg; do
+            if [[ "$package" != "$main_package" ]]; then push "$package"; fi
+          done
+          push "$main_package"
