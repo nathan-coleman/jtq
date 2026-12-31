@@ -1,0 +1,39 @@
+name: Version
+
+# Tags a merge into main with the next version, if it changes the package, and publishes that version. The label minor or
+# major on the pull request chooses a bigger step than a patch.
+
+on:
+  push:
+    branches: [main]
+
+# One at a time, so that two merges never get the same number. A waiting run may be replaced by a newer one, which
+# includes its changes.
+concurrency: version
+
+jobs:
+  version:
+    name: Tag and publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write # To push the tag.
+      pull-requests: read # To read the labels.
+      actions: write # To start publish.yml.
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # The script needs the tags and the history since the last one.
+
+      - name: Tag the next version
+        id: version
+        run: bash .github/scripts/version.sh
+
+      # A tag pushed by a workflow starts no other workflow, so this starts it by name.
+      - name: Publish it
+        if: steps.version.outputs.tag != ''
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+        run: gh workflow run publish.yml --ref "$TAG"

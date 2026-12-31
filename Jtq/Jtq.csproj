@@ -9,8 +9,9 @@
     <RootNamespace>Jtq</RootNamespace>
     <!-- This project is published as a dotnet tool on nuget.org.
       Install using: dotnet tool install -g jtq.
-      Published by .github/workflows/publish.yml when a tag is pushed. -->
-    <Version>0.1.0</Version>
+      Published by .github/workflows/publish.yml. -->
+    <!-- Used by local builds only. The GitHub tag sets the version when publishing. -->
+    <Version>0.0.0-dev</Version>
     <PackAsTool>true</PackAsTool>
     <ToolCommandName>jtq</ToolCommandName>
     <PackageId>jtq</PackageId>
