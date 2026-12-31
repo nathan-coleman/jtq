@@ -124,3 +124,16 @@ jobs:
             if [[ "$package" != "$main_package" ]]; then push "$package"; fi
           done
           push "$main_package"
+
+      # Hides the platform packages from search, where only jtq is useful. Installing jtq still finds them, because it asks
+      # for their exact version. On nuget.org, deleting a package only unlists it.
+      - name: Unlist the platform packages
+        env:
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          for package in packages-out/jtq.*."$version".nupkg; do
+            id="$(basename "$package" ".$version.nupkg")"
+            dotnet nuget delete "$id" "$version" --source https://api.nuget.org/v3/index.json --api-key "$NUGET_API_KEY" \
+              --non-interactive
+          done

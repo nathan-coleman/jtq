@@ -125,13 +125,13 @@ notices. For a bigger step, add the label `minor` or `major` to the pull request
 [version.yml](https://github.com/nathan-coleman/jtq/blob/main/.github/workflows/version.yml) tags the merge and starts
 [publish.yml](https://github.com/nathan-coleman/jtq/blob/main/.github/workflows/publish.yml), which tests the tag, packs
 `jtq` at that version, and pushes it to nuget.org. Each release is a main `jtq` package and one package per platform,
-such as `jtq.linux-x64`.
+such as `jtq.linux-x64`. The platform packages are unlisted, so a search on nuget.org shows only `jtq`.
 
 For a pre-release, push a tag such as `v1.2.3-pre1` by hand on a commit that is on `main`.
 
 The workflow signs in with [trusted publishing](https://learn.microsoft.com/en-us/nuget/nuget-org/trusted-publishing).
-It needs a policy on nuget.org for this repository and `publish.yml`, and a `NUGET_USER` repository secret that holds
-the nuget.org profile name.
+It needs a policy on nuget.org for this repository and `publish.yml` that allows pushing and unlisting packages, and a
+`NUGET_USER` repository secret that holds the nuget.org profile name.
 
 ## License
 
