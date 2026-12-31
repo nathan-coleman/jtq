@@ -120,10 +120,14 @@ dotnet tool update -g jtq --source packages-out --allow-downgrade
 
 ## Release
 
-Push a `vX.Y.Z` tag, or `vX.Y.Z-pre1` for a pre-release, on a commit that is on `main`.
-[publish.yml](https://github.com/nathan-coleman/jtq/blob/main/.github/workflows/publish.yml) tests it, packs `jtq` at
-that version, and pushes it to nuget.org. Each release is a main `jtq` package and one package per platform, such as
-`jtq.linux-x64`.
+Merging a pull request into `main` releases the next patch version if it changes `Jtq/`, this README, or the third-party
+notices. For a bigger step, add the label `minor` or `major` to the pull request before merging it.
+[version.yml](https://github.com/nathan-coleman/jtq/blob/main/.github/workflows/version.yml) tags the merge and starts
+[publish.yml](https://github.com/nathan-coleman/jtq/blob/main/.github/workflows/publish.yml), which tests the tag, packs
+`jtq` at that version, and pushes it to nuget.org. Each release is a main `jtq` package and one package per platform,
+such as `jtq.linux-x64`.
+
+For a pre-release, push a tag such as `v1.2.3-pre1` by hand on a commit that is on `main`.
 
 The workflow signs in with [trusted publishing](https://learn.microsoft.com/en-us/nuget/nuget-org/trusted-publishing).
 It needs a policy on nuget.org for this repository and `publish.yml`, and a `NUGET_USER` repository secret that holds
