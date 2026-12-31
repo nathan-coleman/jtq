@@ -130,4 +130,5 @@ the nuget.org profile name.
 
 ## License
 
-[MIT](https://github.com/nathan-coleman/jtq/blob/main/LICENSE)
+[MIT](https://github.com/nathan-coleman/jtq/blob/main/LICENSE). The engine's license is in
+[THIRD-PARTY-NOTICES.txt](https://github.com/nathan-coleman/jtq/blob/main/THIRD-PARTY-NOTICES.txt).
